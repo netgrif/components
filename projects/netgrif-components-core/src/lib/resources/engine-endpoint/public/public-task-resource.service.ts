@@ -104,7 +104,7 @@ export class PublicTaskResourceService extends TaskResourceService {
             params = new HttpParams();
             params = params.set('fields', 'outcomes,outcome,task(stringId),data');
         }
-        return this._provider.get$('public/task/' + taskId + '/data', this.SERVER_URL, params)
+        return this._provider.get$('task/public/' + taskId + '/data', this.SERVER_URL, params)
             .pipe(map(r => this.changeType(r, 'dataGroups')));
     }
 
