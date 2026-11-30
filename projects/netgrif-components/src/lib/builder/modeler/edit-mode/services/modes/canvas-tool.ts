@@ -216,6 +216,10 @@ export abstract class CanvasTool extends CanvasListenerTool {
         return this.editModeService.elements;
     }
 
+    protected get modeShown(): boolean {
+        return !!this._editModeService?.attached;
+    }
+
     get editModeService(): EditModeService {
         return this._editModeService;
     }

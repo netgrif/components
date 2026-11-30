@@ -82,6 +82,11 @@ export abstract class CanvasListenerTool extends Tool implements MouseListener, 
 
     abstract get canvasService(): PetriflowCanvasService;
 
+    /**
+     * The component of the mode of the tool is shown, see {@link CanvasModeService.attach}.
+     */
+    protected abstract get modeShown(): boolean;
+
     abstract get elements(): CanvasElementCollection;
 
     abstract reset(): void;
@@ -106,6 +111,11 @@ export abstract class CanvasListenerTool extends Tool implements MouseListener, 
     }
 
     bindKeys(): void {
+        // a dialog that switched the mode (e.g. Edit task -> Actions) rebinds the keys after it is closed,
+        // the tools of a hidden mode must not block the keys of the browser
+        if (!this.modeShown) {
+            return;
+        }
         CanvasListenerTool.removeKeyListeners();
         CanvasListenerTool._keyListeners = {
             keydown: this.onKeyDown.bind(this),
