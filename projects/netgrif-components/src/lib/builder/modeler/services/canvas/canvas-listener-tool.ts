@@ -27,6 +27,7 @@ import { BuilderModeService } from "../../../services/builder-mode.service";
 export abstract class CanvasListenerTool extends Tool implements MouseListener, PlaceListener, TransitionListener, ArcListener, KeyListener {
 
     private static readonly clickMargin = 3;
+    private static _keyListeners: {keydown: (e: KeyboardEvent) => void, keyup: (e: KeyboardEvent) => void};
 
     private readonly _modelService: ModelService;
     private readonly _dialog: MatDialog;
@@ -105,17 +106,42 @@ export abstract class CanvasListenerTool extends Tool implements MouseListener, 
     }
 
     bindKeys(): void {
-        document.onkeydown = this.onKeyDown.bind(this);
-        document.onkeyup = this.onKeyUp.bind(this);
+        CanvasListenerTool.removeKeyListeners();
+        CanvasListenerTool._keyListeners = {
+            keydown: this.onKeyDown.bind(this),
+            keyup: this.onKeyUp.bind(this)
+        };
+        document.addEventListener('keydown', CanvasListenerTool._keyListeners.keydown);
+        document.addEventListener('keyup', CanvasListenerTool._keyListeners.keyup);
     }
 
     unbindKeys(): void {
-        document.onkeydown = undefined;
-        document.onkeyup = undefined;
+        CanvasListenerTool.removeKeyListeners();
+    }
+
+    /**
+     * Only one tool listens to the keys at a time (the last bound one), as with the former document.onkeydown,
+     * but the listeners of the application set on the document are kept.
+     */
+    private static removeKeyListeners(): void {
+        if (!CanvasListenerTool._keyListeners) {
+            return;
+        }
+        document.removeEventListener('keydown', CanvasListenerTool._keyListeners.keydown);
+        document.removeEventListener('keyup', CanvasListenerTool._keyListeners.keyup);
+        CanvasListenerTool._keyListeners = undefined;
+    }
+
+    private static isEditable(target: EventTarget): boolean {
+        if (!(target instanceof HTMLElement)) {
+            return false;
+        }
+        return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
     }
 
     onKeyDown(event: KeyboardEvent): void {
-        if (event.repeat) {
+        // the keys typed into a form field (e.g. arrows moving in a text) belong to the field
+        if (event.repeat || CanvasListenerTool.isEditable(event.target)) {
             return;
         }
         const hotkey = this._hotkeys.find(a => a.matches(event));

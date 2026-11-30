@@ -28,11 +28,12 @@ export class SimulationModeComponent implements AfterViewInit, OnDestroy {
 
     ngAfterViewInit() {
         ModelerUtils.clearSelection();
+        this.simulationService.attach();
         this.simulationService.originalModel.next(this.modelService.model);
         this.simulationService.activate();
     }
 
     ngOnDestroy(): void {
-        this.simulationService.activeTool.unbind();
+        this.simulationService.detach();
     }
 }
