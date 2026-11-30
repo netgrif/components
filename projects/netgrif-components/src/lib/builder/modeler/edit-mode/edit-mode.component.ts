@@ -45,6 +45,7 @@ export class EditModeComponent implements AfterViewInit, OnDestroy {
 
     ngAfterViewInit() {
         ModelerUtils.clearSelection();
+        this._editModeService.attach();
         this.contextMenuSubscription = this._editModeService.contextMenuItems.subscribe(menu => {
             if (!menu) {
                 this.contextMenu.nativeElement.style.visibility = 'hidden';
@@ -92,7 +93,7 @@ export class EditModeComponent implements AfterViewInit, OnDestroy {
     ngOnDestroy(): void {
         this.contextMenuSubscription?.unsubscribe();
         this.gridSubscription?.unsubscribe();
-        this.editModeService.activeTool.unbind();
+        this.editModeService.detach();
     }
 
     onDropZone($event: NgxDropzoneChangeEvent) {

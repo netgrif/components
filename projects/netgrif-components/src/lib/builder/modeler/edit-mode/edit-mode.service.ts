@@ -115,7 +115,6 @@ export class EditModeService extends CanvasModeService<CanvasTool> implements On
         this.canvasService.gridConfiguration.size = ModelerConfig.SIZE;
         CanvasConfiguration.SIZE = ModelerConfig.SIZE;
         this.contextMenuItems = new BehaviorSubject<ContextMenu>(undefined);
-        this.switchTools.tools.forEach(t => t.bind());
     }
 
     ngOnDestroy(): void {
@@ -178,7 +177,10 @@ export class EditModeService extends CanvasModeService<CanvasTool> implements On
         }
         this.activeTool?.unbind();
         super.activate(tool);
-        this.activeTool.bind();
+        // the tool listens (keys included) only while the edit mode is shown, see attach
+        if (this.attached) {
+            this.activeTool.bind();
+        }
     }
 
     public renderModel(): void {

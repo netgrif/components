@@ -8,22 +8,23 @@ import {
 } from '@netgrif/petriflow.svg';
 import {InjectedTabData} from '@netgrif/components-core';
 import {ModeService} from '../../control-panel/modes/mode-component/mode.service';
-import {Tool} from '../../control-panel/tools/tool';
 import {ArcFactory} from '../../edit-mode/domain/arc-builders/arc-factory.service';
 import {CanvasArc} from '../../edit-mode/domain/canvas-arc';
 import {CanvasElementCollection} from '../../edit-mode/domain/canvas-element-collection';
 import {CanvasPlace} from '../../edit-mode/domain/canvas-place';
 import {CanvasTransition} from '../../edit-mode/domain/canvas-transition';
 import {ModelService} from '../model/model.service';
+import {CanvasListenerTool} from './canvas-listener-tool';
 import {Injectable, OnDestroy} from '@angular/core';
 import {Subscription} from 'rxjs';
 
 @Injectable()
-export abstract class CanvasModeService<T extends Tool> extends ModeService<T> implements OnDestroy {
+export abstract class CanvasModeService<T extends CanvasListenerTool> extends ModeService<T> implements OnDestroy {
     protected readonly _elements: CanvasElementCollection;
     protected _labelText: (n: NodeElement) => string;
     protected _multiplicityText: (a: CanvasArc) => string;
     protected _tabSubscription: Subscription;
+    private _attached = false;
 
     protected constructor(
         protected _arcFactory: ArcFactory,
@@ -55,6 +56,27 @@ export abstract class CanvasModeService<T extends Tool> extends ModeService<T> i
 
     ngOnDestroy(): void {
         this._tabSubscription?.unsubscribe();
+        this.detach();
+    }
+
+    /**
+     * The component of the mode is shown: the tools may bind their listeners (keys included) from now on.
+     */
+    public attach(): void {
+        this._attached = true;
+    }
+
+    /**
+     * The component of the mode is hidden: the listeners of the tools are removed so they do not block the keys
+     * of the browser outside of the canvas.
+     */
+    public detach(): void {
+        this._attached = false;
+        this.activeTool?.unbind();
+    }
+
+    get attached(): boolean {
+        return this._attached;
     }
 
     public renderModel(model: PetriNet = this.model): void {

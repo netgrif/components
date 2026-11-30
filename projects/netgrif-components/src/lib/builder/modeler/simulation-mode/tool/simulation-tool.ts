@@ -140,6 +140,10 @@ export abstract class SimulationTool extends CanvasListenerTool {
         this.bindKeys();
     }
 
+    protected get modeShown(): boolean {
+        return !!this._simulationModeService?.attached;
+    }
+
     get canvasService(): PetriflowCanvasService {
         return this._simulationModeService.canvasService;
     }

@@ -96,7 +96,6 @@ export class SimulationModeService extends CanvasModeService<SimulationTool> imp
             new GridTool(this._modelService, dialog, this, router, transitionService, translateService, this._ngZone),
             new SwitchLabelTool(this._modelService, dialog, this, router, transitionService, translateService, this._ngZone),
         );
-        this.switchTools.tools.forEach(t => t.bind());
         this.tools = [
             new ToolGroup<SimulationTool>(
                 this.defaultTool,
@@ -137,7 +136,10 @@ export class SimulationModeService extends CanvasModeService<SimulationTool> imp
         }
         this.activeTool?.unbind();
         super.activate(tool);
-        this.activeTool.bind();
+        // the tool listens (keys included) only while the simulation mode is shown, see attach
+        if (this.attached) {
+            this.activeTool.bind();
+        }
     }
 
     public newSvgTransition(modelTransition: Transition): CanvasTransition {
