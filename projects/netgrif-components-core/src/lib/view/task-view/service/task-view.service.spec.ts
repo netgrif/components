@@ -27,6 +27,7 @@ import {MockAuthenticationMethodService} from '../../../utility/tests/mocks/mock
 import {NAE_BASE_FILTER} from '../../../search/models/base-filter-injection-token';
 import {AllowedNetsService} from '../../../allowed-nets/services/allowed-nets.service';
 import {AllowedNetsServiceFactory} from '../../../allowed-nets/services/factory/allowed-nets-service-factory';
+import {PageLoadRequestContext} from '../../abstract/page-load-request-context';
 
 describe('TaskViewService', () => {
     let service: TaskViewService;
@@ -89,7 +90,7 @@ describe('TaskViewService', () => {
     // NAE-968
     it('should process second filter change before first filter call returns', fakeAsync(() => {
         let tasks: Array<TaskPanelData>;
-
+        console.log(service);
         service.tasks$.subscribe(receivedTasks => {
             tasks = receivedTasks;
         });
@@ -129,6 +130,60 @@ describe('TaskViewService', () => {
         expect(tasks[1].task.stringId).toEqual('mock2');
     }));
 
+    it('should keep the loaded task objects when the same tasks are received again', fakeAsync(() => {
+        let tasks: Array<TaskPanelData>;
+        service.tasks$.subscribe(receivedTasks => {
+            tasks = receivedTasks;
+        });
+
+        taskService.setResponse(0, [createMockTask('mock')]);
+        searchService.addPredicate(new ElementaryPredicate(new Query('q1')));
+        tick(1000);
+        expect(tasks.length).toEqual(1);
+
+        const loaded = tasks[0];
+        const loadedTask = loaded.task;
+        const dataGroups = [];
+        loaded.task.dataGroups = dataGroups;
+        loaded.initiallyExpanded = true;
+
+        // the mock endpoint ignores the paging, so the same task is received again
+        const requestsBefore = taskService.requestCount;
+        service.nextPage({start: 0, end: 1}, 1, new PageLoadRequestContext(
+            searchService.activeFilter, {size: 50, totalElements: 1, totalPages: 1, number: 0}
+        ));
+        tick(1000);
+
+        expect(taskService.requestCount).toBeGreaterThan(requestsBefore);
+        expect(tasks.length).toEqual(1);
+        expect(tasks[0]).toBe(loaded);
+        expect(tasks[0].task).toBe(loadedTask);
+        expect(tasks[0].task.dataGroups).toBe(dataGroups);
+        expect(tasks[0].initiallyExpanded).toBeTrue();
+    }));
+
+    it('should not request the next page of the unpaged tasks of an anonymous user', fakeAsync(() => {
+        let tasks: Array<TaskPanelData>;
+        service.tasks$.subscribe(receivedTasks => {
+            tasks = receivedTasks;
+        });
+
+        spyOn((service as any)._userService.user, 'isAnonymous').and.returnValue(true);
+        taskService.setResponse(0, [createMockTask('mock')]);
+        searchService.addPredicate(new ElementaryPredicate(new Query('q1')));
+        tick(1000);
+        expect(tasks.length).toEqual(1);
+
+        const requestsBefore = taskService.requestCount;
+        service.nextPage({start: 0, end: 1}, 1);
+        tick(1000);
+
+        // everything is returned with the first page, so the following one is answered without a request
+        expect(taskService.requestCount).toEqual(requestsBefore);
+        expect(tasks.length).toEqual(1);
+        expect(service.pagination.number).toEqual(1);
+    }));
+
     afterEach(() => {
         TestBed.resetTestingModule();
     });
@@ -148,7 +203,10 @@ class MyResources {
         this.callback = callback;
     }
 
+    public requestCount = 0;
+
     private returnResponse(): Observable<Page<Task>> {
+        this.requestCount++;
         const callback = this.callback;
         const content = [...this.result];
         return of({
@@ -171,6 +229,10 @@ class MyResources {
     }
 
     getTasks(): Observable<Page<Task>> {
+        return this.returnResponse();
+    }
+
+    public getAllTasksByCases(caseIds: string[]): Observable<Page<Task>> {
         return this.returnResponse();
     }
 }

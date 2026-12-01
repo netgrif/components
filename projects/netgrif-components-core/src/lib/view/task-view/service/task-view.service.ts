@@ -114,11 +114,7 @@ export class TaskViewService extends AbstractSortableViewComponent implements On
                         if (!pageLoadResult.tasks[taskId]) {
                             delete acc[taskId];
                         } else {
-                            pageLoadResult.tasks[taskId].task.dataGroups = acc[taskId].task.dataGroups;
-                            pageLoadResult.tasks[taskId].initiallyExpanded = acc[taskId].initiallyExpanded;
-                            this.updateTask(acc[taskId].task, pageLoadResult.tasks[taskId].task);
-                            this.blockTaskFields(acc[taskId].task, !(acc[taskId].task.assignee
-                                && this._userComparator.compareUsers(acc[taskId].task.assignee.id)));
+                            this.refreshLoadedTask(acc[taskId], pageLoadResult.tasks[taskId]);
                             if (!this._paginationView) {
                                 delete pageLoadResult.tasks[taskId];
                             }
@@ -126,7 +122,9 @@ export class TaskViewService extends AbstractSortableViewComponent implements On
                     });
                     result = Object.assign(acc, pageLoadResult.tasks);
                 } else {
-                    result = {...acc, ...pageLoadResult.tasks};
+                    result = this._paginationView
+                        ? {...acc, ...pageLoadResult.tasks}
+                        : this.mergeLoadedTasks(acc, pageLoadResult.tasks);
                 }
 
                 Object.assign(this._pagination, pageLoadResult.requestContext.pagination);
@@ -225,7 +223,9 @@ export class TaskViewService extends AbstractSortableViewComponent implements On
         this._loading$.on(requestContext.filter);
 
         let request: Observable<Page<Task>>;
-        if (requestContext.filter.bodyContainsQuery() || this._preferredEndpoint === TaskEndpoint.ELASTIC) {
+        if (this._userService.user.isAnonymous()) {
+            request = this.loadAnonymousTasks(requestContext);
+        } else if (requestContext.filter.bodyContainsQuery() || this._preferredEndpoint === TaskEndpoint.ELASTIC) {
             request = timer(200).pipe(
                 switchMap(() => this._taskService.searchTask(requestContext.filter, params).pipe(take(1)))
             );
@@ -276,6 +276,66 @@ export class TaskViewService extends AbstractSortableViewComponent implements On
             }),
             map(tasks => ({tasks, requestContext}))
         );
+    }
+
+    /**
+     * Loads the tasks of the cases selected by the filter for an anonymous user.
+     *
+     * The request of an anonymous user carries only the case ids and no paging parameters, so every request returns
+     * the same (first) page. Only the first page is therefore requested and any following page is answered
+     * with an empty one, the same way a paged endpoint does it after its last page.
+     * @param requestContext the context of the page load request
+     */
+    protected loadAnonymousTasks(requestContext: PageLoadRequestContext): Observable<Page<Task>> {
+        if (requestContext.pageNumber > 0) {
+            return of({
+                content: [],
+                pagination: {
+                    size: requestContext.pagination.size,
+                    totalElements: this._pagination.totalElements ?? 0,
+                    totalPages: this._pagination.totalPages ?? 0,
+                    number: requestContext.pageNumber
+                }
+            });
+        }
+        const caseFilter = requestContext.filter.getRequestBody()['case'];
+        const caseIds: Array<string> = (Array.isArray(caseFilter) ? caseFilter : [caseFilter])
+            .map(c => c?.id ?? '');
+        return this._taskService.getAllTasksByCases(caseIds).pipe(take(1));
+    }
+
+    /**
+     * Merges freshly loaded tasks into the already loaded ones without replacing the existing entries.
+     *
+     * The task panels hold on to the {@link Task} object they were created with, and the data groups are loaded
+     * directly into that object. Replacing an already loaded entry with a new object (for example when the same page
+     * is received twice) would disconnect the panel from the task state kept here, so existing entries are updated in place.
+     * @param acc the tasks that are already loaded
+     * @param loaded the tasks that were just received
+     * @returns a new map containing the existing entries (updated in place) and the newly loaded ones
+     */
+    private mergeLoadedTasks(acc: { [k: string]: TaskPanelData }, loaded: { [k: string]: TaskPanelData }): { [k: string]: TaskPanelData } {
+        const result = {...acc};
+        Object.keys(loaded).forEach(taskId => {
+            if (acc[taskId]) {
+                this.refreshLoadedTask(acc[taskId], loaded[taskId]);
+            } else {
+                result[taskId] = loaded[taskId];
+            }
+        });
+        return result;
+    }
+
+    /**
+     * Updates an already loaded task with the state of its freshly loaded version.
+     * The data groups and the expansion state are client side only, so they are carried over.
+     * @param existing the already loaded task panel data, that stays in use
+     * @param loaded the freshly loaded version of the same task
+     */
+    private refreshLoadedTask(existing: TaskPanelData, loaded: TaskPanelData): void {
+        loaded.task.dataGroups = existing.task.dataGroups;
+        loaded.initiallyExpanded = existing.initiallyExpanded;
+        this.updateTask(existing.task, loaded.task);
     }
 
     private updateTask(old: Task, neww: Task) {
