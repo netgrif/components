@@ -26,6 +26,35 @@
         fill: mat.get-color-from-palette($accent, 500) !important;
     }
 
+    // the id of a role / user list in the permissions dialog (a link to its editor)
+    .manage-roles-id-link {
+        color: mat.get-color-from-palette($primary, 500);
+    }
+
+    // the permissions dialog is outside .builder-fix (overlay), true = green, false = warn
+    .checkbox-background-warn {
+        .mdc-checkbox .mdc-checkbox__native-control:enabled:checked~.mdc-checkbox__background, .mdc-checkbox .mdc-checkbox__native-control:enabled:indeterminate~.mdc-checkbox__background, .mdc-checkbox .mdc-checkbox__native-control[data-indeterminate=true]:enabled~.mdc-checkbox__background {
+            border-color: mat.get-color-from-palette($warn, 500) !important;
+            background-color: mat.get-color-from-palette($warn, 500) !important;
+        }
+
+        .mdc-checkbox .mdc-checkbox__native-control:enabled~.mdc-checkbox__background .mdc-checkbox__mixedmark {
+            border-color: white;
+            color: white;
+        }
+    }
+
+    .checkbox-background-green {
+        .mdc-checkbox .mdc-checkbox__native-control:enabled:checked~.mdc-checkbox__background, .mdc-checkbox .mdc-checkbox__native-control:enabled:indeterminate~.mdc-checkbox__background, .mdc-checkbox .mdc-checkbox__native-control[data-indeterminate=true]:enabled~.mdc-checkbox__background {
+            border-color:#008800 !important;
+            background-color: #008800 !important;
+        }
+
+        .mdc-checkbox .mdc-checkbox__native-control:enabled~.mdc-checkbox__background .mdc-checkbox__checkmark {
+            color: white;
+        }
+    }
+
     .builder-fix {
         .info-label-icon {
             color: mat.get-color-from-palette($primary, 500);
@@ -129,29 +158,6 @@
 
         .item-actual {
             background: rgba(mat.get-color-from-palette($accent, 300), .3) !important;
-        }
-
-        .checkbox-background-warn {
-            .mdc-checkbox .mdc-checkbox__native-control:enabled:checked~.mdc-checkbox__background, .mdc-checkbox .mdc-checkbox__native-control:enabled:indeterminate~.mdc-checkbox__background, .mdc-checkbox .mdc-checkbox__native-control[data-indeterminate=true]:enabled~.mdc-checkbox__background {
-                border-color: mat.get-color-from-palette($warn, 500) !important;
-                background-color: mat.get-color-from-palette($warn, 500) !important;
-            }
-
-            .mdc-checkbox .mdc-checkbox__native-control:enabled~.mdc-checkbox__background .mdc-checkbox__mixedmark {
-                border-color: white;
-                color: white;
-            }
-        }
-
-        .checkbox-background-green {
-            .mdc-checkbox .mdc-checkbox__native-control:enabled:checked~.mdc-checkbox__background, .mdc-checkbox .mdc-checkbox__native-control:enabled:indeterminate~.mdc-checkbox__background, .mdc-checkbox .mdc-checkbox__native-control[data-indeterminate=true]:enabled~.mdc-checkbox__background {
-                border-color:#008800 !important;
-                background-color: #008800 !important;
-            }
-
-            .mdc-checkbox .mdc-checkbox__native-control:enabled~.mdc-checkbox__background .mdc-checkbox__checkmark {
-                color: white;
-            }
         }
 
         .lasso-selection {

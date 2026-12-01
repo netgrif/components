@@ -22,8 +22,8 @@ export class DataMasterDetailService extends AbstractMasterDetailService<DataVar
         return this._modelService.model.getDataSet();
     }
 
-    public create(): DataVariable {
-        const data = new DataVariable(this._modelService.nextDataId(), DataType.TEXT);
+    public create(type: DataType = DataType.TEXT): DataVariable {
+        const data = new DataVariable(this._modelService.nextDataId(), type);
         this._modelService.model.addData(data);
         this._create.next(data);
         this._historyService.save(`DataVariable ${data.id} ` + this._translateService.instant('builder.modeler.data-mode.hasBeenCreated'))

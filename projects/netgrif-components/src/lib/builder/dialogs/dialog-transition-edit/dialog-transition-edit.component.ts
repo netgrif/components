@@ -97,6 +97,8 @@ export class DialogTransitionEditComponent implements OnInit {
         this.dialog.open(DialogManageRolesComponent, {
             width: '60%',
             panelClass: "dialog-width-60",
+            // the dialog itself gets the focus, not the create button (it would look hovered)
+            autoFocus: 'dialog',
             data: {
                 type: RoleRefType.TRANSITION,
                 roles: this._modelService.model.getRoles(),
@@ -106,7 +108,9 @@ export class DialogTransitionEditComponent implements OnInit {
                 modelService: this._modelService,
                 historyService: this._historyService,
                 localStorageService: this._localStorageService,
-                builderModeService: this._builderModeService
+                builderModeService: this._builderModeService,
+                roleMasterDetail: this.data.context.roleMasterDetail,
+                dataMasterDetail: this.data.context.dataMasterDetail
             }
         });
     }

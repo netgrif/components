@@ -590,7 +590,9 @@
                 "delete": "Löschen",
                 "view": "Ansehen",
                 "userListPermissions": "Benutzerlistenberechtigungen",
-                "changed": "Rollenzuweisungen wurden geändert."
+                "changed": "Rollenzuweisungen wurden geändert.",
+                "newRole": "Neue Rolle",
+                "newUserList": "Neue Benutzerliste"
             },
             "marking-change": {
                 "title": "Markierung der Stelle ändern",

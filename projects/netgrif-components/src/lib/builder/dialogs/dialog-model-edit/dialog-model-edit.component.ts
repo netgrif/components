@@ -75,6 +75,8 @@ export class DialogModelEditComponent {
         this.dialog.open(DialogManageRolesComponent, {
             width: '60%',
             panelClass: "dialog-width-60",
+            // the dialog itself gets the focus, not the create button (it would look hovered)
+            autoFocus: 'dialog',
             data: {
                 type: RoleRefType.PROCESS,
                 roles: this.modelService.model.getRoles(),
@@ -84,7 +86,9 @@ export class DialogModelEditComponent {
                 modelService: this.modelService,
                 historyService: this.historyService,
                 localStorageService: this._localStorageService,
-                builderModeService: this._builderModeService
+                builderModeService: this._builderModeService,
+                roleMasterDetail: this.data.context.roleMasterDetail,
+                dataMasterDetail: this.data.context.dataMasterDetail
             }
         });
     }
