@@ -17,6 +17,8 @@ export class ManageModelPermissionsMenuItem extends MenuItem {
                 tool.openDialog(DialogManageRolesComponent, {
                     width: '60%',
                     panelClass: "dialog-width-60",
+                    // the dialog itself gets the focus, not the create button (it would look hovered)
+                    autoFocus: 'dialog',
                     data: {
                         type: RoleRefType.PROCESS,
                         roles: tool.model.getRoles(),
@@ -26,7 +28,9 @@ export class ManageModelPermissionsMenuItem extends MenuItem {
                         modelService: tool.modelService,
                         historyService: tool.editModeService.historyService,
                         localStorageService: tool.context.localStorageService,
-                        builderModeService: tool.context.builderModeService
+                        builderModeService: tool.context.builderModeService,
+                        roleMasterDetail: tool.context.roleMasterDetail,
+                        dataMasterDetail: tool.context.dataMasterDetail
                     }
                 });
             }

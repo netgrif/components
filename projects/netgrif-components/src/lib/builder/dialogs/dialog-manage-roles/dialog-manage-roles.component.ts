@@ -1,16 +1,18 @@
 import {Component, Inject, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {MAT_CHECKBOX_DEFAULT_OPTIONS, MatCheckboxDefaultOptions} from '@angular/material/checkbox';
-import {MAT_DIALOG_DATA} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort, MatSortable, Sort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
-import {DataVariable, ProcessPermissionRef, Role, TransitionPermissionRef} from '@netgrif/petriflow';
+import {DataType, DataVariable, ProcessPermissionRef, Role, TransitionPermissionRef} from '@netgrif/petriflow';
 import {ModelerConfig} from '../../modeler/modeler-config';
 import {HistoryService} from '../../modeler/services/history/history.service';
 import {ModelService} from '../../modeler/services/model/model.service';
 import {LocalStorageService} from "../../services/local-storage.service";
 import {TranslateService} from "@ngx-translate/core";
-import {BuilderModeService} from "../../services/builder-mode.service";
+import {BuilderMode, BuilderModeService} from "../../services/builder-mode.service";
+import {RoleMasterDetailService} from '../../modeler/role-mode/role-master-detail.service';
+import {DataMasterDetailService} from '../../modeler/data-mode/data-master-detail.service';
 
 export enum RoleRefType {
     TRANSITION = 'transition',
@@ -29,6 +31,10 @@ export interface ManagePermissionData {
     historyService: HistoryService;
     localStorageService: LocalStorageService;
     builderModeService: BuilderModeService;
+    /** selects the role in the role editor, a role id is a link to the editor only when it is set */
+    roleMasterDetail?: RoleMasterDetailService;
+    /** selects the user list in the data editor, a user list id is a link to the editor only when it is set */
+    dataMasterDetail?: DataMasterDetailService;
 }
 
 @Component({
@@ -59,7 +65,8 @@ export class DialogManageRolesComponent implements OnInit, OnDestroy {
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: ManagePermissionData,
-        protected _translateService: TranslateService
+        protected _translateService: TranslateService,
+        protected _dialogRef: MatDialogRef<DialogManageRolesComponent>
     ) {
         this.modelService = data.modelService;
         this.historyService = data.historyService;
@@ -116,8 +123,9 @@ export class DialogManageRolesComponent implements OnInit, OnDestroy {
         }
         const order = sort.direction === 'desc' ? -1 : (sort.direction === 'asc' ? 1 : 0);
         return data.sort((a: TransitionPermissionRef | ProcessPermissionRef, b: TransitionPermissionRef | ProcessPermissionRef) => {
-            const refA = this.refStringValue(a, sort.active);
-            const refB = this.refStringValue(b, sort.active);
+            // the id is not a permission of the logic, it is compared itself (in both directions)
+            const refA = sort.active === 'id' ? a.id : this.refStringValue(a, sort.active);
+            const refB = sort.active === 'id' ? b.id : this.refStringValue(b, sort.active);
             if (refA === refB || order === 0) {
                 return a.id.localeCompare(b.id);
             }
@@ -266,6 +274,75 @@ export class DialogManageRolesComponent implements OnInit, OnDestroy {
     sortUserRefs(sort: Sort): void {
         this._localStorageService.setItem(ModelerConfig.LOCALSTORAGE.PERMISSION_DIALOG.USER_REF_SORT, sort.active);
         this._localStorageService.setItem(ModelerConfig.LOCALSTORAGE.PERMISSION_DIALOG.USER_REF_DIRECTION, sort.direction);
+    }
+
+    get canCreate(): boolean {
+        return !this._builderModeService?.readOnly;
+    }
+
+    /**
+     * A new role with the default id (as in the role editor), shown in the table on its page.
+     */
+    createRole(): void {
+        const role = this.data.roleMasterDetail ? this.data.roleMasterDetail.create() : this.modelService.newRole();
+        this.addRow(this.dataSource, this.paginator, this.sort, role.id);
+    }
+
+    /**
+     * A new user list with the default id (as in the data editor), shown in the table on its page.
+     */
+    createUserList(): void {
+        let userList: DataVariable;
+        if (this.data.dataMasterDetail) {
+            userList = this.data.dataMasterDetail.create(DataType.USER_LIST);
+        } else {
+            userList = new DataVariable(this.modelService.nextDataId(), DataType.USER_LIST);
+            this.modelService.model.addData(userList);
+        }
+        this.addRow(this.usersDataSource, this.userPaginator, this.userSort, userList.id);
+    }
+
+    private addRow(dataSource: MatTableDataSource<TransitionPermissionRef | ProcessPermissionRef>, paginator: MatPaginator,
+                   sort: MatSort, id: string): void {
+        const ref = this.data.type === RoleRefType.TRANSITION ? new TransitionPermissionRef(id) : new ProcessPermissionRef(id);
+        dataSource.data = [...dataSource.data, ref];
+        const index = this.sortRefs(sort, [...dataSource.data]).indexOf(ref);
+        const pageIndex = Math.floor(index / paginator.pageSize);
+        if (pageIndex !== paginator.pageIndex) {
+            const previousPageIndex = paginator.pageIndex;
+            paginator.pageIndex = pageIndex;
+            paginator.page.next({pageIndex, previousPageIndex, pageSize: paginator.pageSize, length: dataSource.data.length});
+        }
+    }
+
+    /** the role of the model with the id (the default and anonymous roles are not in the model) */
+    role(id: string): Role | undefined {
+        return this.modelService.model.getRole(id);
+    }
+
+    userList(id: string): DataVariable | undefined {
+        return this.modelService.model.getData(id);
+    }
+
+    /** the whole title and id, the id in the table can be cut */
+    tooltip(id: string, item: Role | DataVariable | undefined): string {
+        const title = item?.title?.value;
+        return title ? `${title} (${id})` : id;
+    }
+
+    openRole(id: string): void {
+        this.data.roleMasterDetail.select(this.role(id));
+        this.openEditor(BuilderMode.ROLE_MODE);
+    }
+
+    openUserList(id: string): void {
+        this.data.dataMasterDetail.select(this.userList(id));
+        this.openEditor(BuilderMode.DATA_MODE);
+    }
+
+    private openEditor(mode: BuilderMode): void {
+        this._dialogRef.close();
+        this._builderModeService.mode = mode;
     }
 
     ngOnDestroy(): void {
