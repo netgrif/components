@@ -4,7 +4,7 @@
 [![Angular dependency](https://img.shields.io/github/package-json/dependency-version/netgrif/components/@angular/core?color=red)](https://www.angular.io/)
 [![npm (scoped)](https://img.shields.io/npm/v/@netgrif/components-core)](https://www.npmjs.com/package/@netgrif/components-core)
 [![npm](https://img.shields.io/npm/dt/@netgrif/components-core)](https://www.npmjs.com/package/@netgrif/components-core)
-[![Petriflow 1.0.1](https://img.shields.io/badge/Petriflow-1.0.1-0aa8ff)](https://petriflow.com)
+[![Petriflow 1.0.1](https://img.shields.io/badge/Petriflow-1.0.1-0aa8ff)](https://petriflow.org)
 [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/netgrif/components?display_name=tag&sort=semver)](https://github.com/netgrif/components/releases)
 [![build](https://github.com/netgrif/components/actions/workflows/master-build.yml/badge.svg)](https://github.com/netgrif/components/actions/workflows/master-build.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=netgrif_components&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=netgrif_components)
@@ -15,7 +15,7 @@ Netgrif Components is an Angular library for creating SPA (Single-page applicati
 The library provides all necessary tools for creating refined frontend application into NAE environment,
 and to create own library of Angular web components to incorporate your own personal design to the platform.
 
-* Petriflow low-code language: [http://petriflow.com](https://petriflow.com)
+* Petriflow language: [http://petriflow.org](https://petriflow.org)
 * Documentation: [https://components.netgrif.com](https://components.netgrif.com)
 <!-- * Getting Started: [https://components.netgrif.com/get_started](https://components.netgrif.com/get_started) -->
 * Issue Tracker: [Github issues](https://github.com/netgrif/components/issues)
@@ -78,7 +78,7 @@ For easier startup clone [template project for NAE frontend application](https:/
 
 ### Application Engine
 
-[Netgrif Application Engine](https://github.com/netgrif/application-engine) is workflow management system powered by low-code language Petriflow written in Java.
+[Netgrif Application Engine](https://github.com/netgrif/application-engine) is workflow management system powered by language Petriflow written in Java.
 Application Engine can run as a standalone java application, as a docker image, or you can embed it to your Java/Spring Boot project.
 
 ### Application Builder
