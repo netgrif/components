@@ -26,6 +26,10 @@ export abstract class PageMasterComponent extends AbstractMasterComponent implem
             this.masterService.select(this._allData[0]);
         } else if (this._allData.length === 0) {
             this.masterService.select(undefined);
+        } else {
+            // an item selected from outside (e.g. the id link of the permissions dialog) is shown on its page
+            this.pageIndex = Math.max(0, Math.floor(this._allData.indexOf(this.masterService.getSelected()) / this.pageSize));
+            this.updatePage();
         }
 
         this.masterService.getCreateEvent$().subscribe(newItem => {

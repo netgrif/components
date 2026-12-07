@@ -25,3 +25,29 @@ table {
 .padding-top-4px {
     padding-top: 4px !important;
 }
+
+// the id takes the space left by the fixed permission columns, a longer one is cut (whole in the tooltip)
+.id-cell {
+  min-width: 0;
+}
+
+.id-link, .id-text {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.id-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover, &:focus-visible {
+    text-decoration: underline;
+  }
+}

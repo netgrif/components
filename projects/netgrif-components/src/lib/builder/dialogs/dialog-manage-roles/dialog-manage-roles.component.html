@@ -1,6 +1,13 @@
 <h1 mat-dialog-title>{{data.type === 'transition' ? ('builder.modeler.edit-mode.context-menu.task' | translate) : ('builder.modeler.services.newProcess' | translate)}} {{ 'builder.dialogs.manage-roles.title' | translate }}</h1>
 <div mat-dialog-content>
-    <div> {{ 'builder.dialogs.manage-roles.rolePermissions' | translate }}
+    <div>
+        <div fxLayout="row" fxLayoutAlign="space-between center">
+            <span>{{ 'builder.dialogs.manage-roles.rolePermissions' | translate }}</span>
+            <button mat-button color="primary" type="button" *ngIf="canCreate" (click)="createRole()">
+                <mat-icon>add</mat-icon>
+                <span>{{ 'builder.dialogs.manage-roles.newRole' | translate }}</span>
+            </button>
+        </div>
         <table mat-table #firstTableSort="matSort" matSort [dataSource]="dataSource" (matSortChange)="sortRoleRefs($event)" class="table-right-padding">
             <caption></caption>
 
@@ -8,15 +15,21 @@
             <ng-container matColumnDef="id">
                 <th mat-header-cell id="id" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header"> {{ 'builder.dialogs.manage-roles.id' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex class="padding-table"> {{element.id}} </td>
+                <td mat-cell *matCellDef="let element" fxFlex class="padding-table id-cell">
+                    <button *ngIf="data.roleMasterDetail && role(element.id); else roleId" type="button" class="id-link manage-roles-id-link"
+                            [matTooltip]="tooltip(element.id, role(element.id))" (click)="openRole(element.id)">{{element.id}}</button>
+                    <ng-template #roleId>
+                        <span class="id-text" [matTooltip]="tooltip(element.id, role(element.id))">{{element.id}}</span>
+                    </ng-template>
+                </td>
             </ng-container>
 
             <!-- Perform Column -->
             <ng-container matColumnDef="perform" *ngIf="data.type === 'transition'">
-                <th mat-header-cell id="perform" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="perform" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.perform' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.perform)"
                                   [indeterminate]="getIndeterminate(element.logic.perform)"
@@ -30,10 +43,10 @@
 
             <!-- Delegate Column -->
             <ng-container matColumnDef="delegate" *ngIf="data.type === 'transition'">
-                <th mat-header-cell id="delegate" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="delegate" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.delegate' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.delegate)"
                                   [indeterminate]="getIndeterminate(element.logic.delegate)"
@@ -47,10 +60,10 @@
 
             <!-- Cancel Column -->
             <ng-container matColumnDef="cancel" *ngIf="data.type === 'transition'">
-                <th mat-header-cell id="cancel" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="cancel" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.cancel' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.cancel)"
                                   [indeterminate]="getIndeterminate(element.logic.cancel)"
@@ -64,10 +77,10 @@
 
             <!-- Assign Column -->
             <ng-container matColumnDef="assign" *ngIf="data.type === 'transition'">
-                <th mat-header-cell id="assign" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="assign" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.assign' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.assign)"
                                   [indeterminate]="getIndeterminate(element.logic.assign)"
@@ -81,10 +94,10 @@
 
             <!-- View Column -->
             <ng-container matColumnDef="view" *ngIf="data.type === 'transition'">
-                <th mat-header-cell id="view" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="view" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.view' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.view)"
                                   [indeterminate]="getIndeterminate(element.logic.view)"
@@ -98,10 +111,10 @@
 
             <!-- Create Column -->
             <ng-container matColumnDef="create" *ngIf="data.type === 'process'">
-                <th mat-header-cell id="create" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="create" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.create' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.create)"
                                   [indeterminate]="getIndeterminate(element.logic.create)"
@@ -115,10 +128,10 @@
 
             <!-- Delete Column -->
             <ng-container matColumnDef="delete" *ngIf="data.type === 'process'">
-                <th mat-header-cell id="delete" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="delete" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.delete' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.delete)"
                                   [indeterminate]="getIndeterminate(element.logic.delete)"
@@ -132,10 +145,10 @@
 
             <!-- Process View Column -->
             <ng-container matColumnDef="view" *ngIf="data.type === 'process'">
-                <th mat-header-cell id="view" *matHeaderCellDef mat-sort-header fxFlex
+                <th mat-header-cell id="view" *matHeaderCellDef mat-sort-header fxFlex="112px"
                     class="padding-table-header">{{ 'builder.dialogs.manage-roles.view' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.view)"
                                   [indeterminate]="getIndeterminate(element.logic.view)"
@@ -154,7 +167,14 @@
         <mat-paginator #matPaginator [pageSize]="defaultPageSize" [pageSizeOptions]="pageSizes"
                        showFirstLastButtons></mat-paginator>
     </div>
-    <div> {{ 'builder.dialogs.manage-roles.userListPermissions' | translate }}
+    <div>
+        <div fxLayout="row" fxLayoutAlign="space-between center">
+            <span>{{ 'builder.dialogs.manage-roles.userListPermissions' | translate }}</span>
+            <button mat-button color="primary" type="button" *ngIf="canCreate" (click)="createUserList()">
+                <mat-icon>add</mat-icon>
+                <span>{{ 'builder.dialogs.manage-roles.newUserList' | translate }}</span>
+            </button>
+        </div>
         <table mat-table #secondTableSort="matSort" matSort [dataSource]="usersDataSource" (matSortChange)="sortUserRefs($event)" class="table-right-padding">
             <caption></caption>
 
@@ -162,15 +182,21 @@
             <ng-container matColumnDef="id">
                 <th mat-header-cell id="id" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header"> {{ 'builder.dialogs.manage-roles.id' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex class="padding-table"> {{element.id}} </td>
+                <td mat-cell *matCellDef="let element" fxFlex class="padding-table id-cell">
+                    <button *ngIf="data.dataMasterDetail && userList(element.id); else userListId" type="button" class="id-link manage-roles-id-link"
+                            [matTooltip]="tooltip(element.id, userList(element.id))" (click)="openUserList(element.id)">{{element.id}}</button>
+                    <ng-template #userListId>
+                        <span class="id-text" [matTooltip]="tooltip(element.id, userList(element.id))">{{element.id}}</span>
+                    </ng-template>
+                </td>
             </ng-container>
 
             <!-- Perform Column -->
             <ng-container matColumnDef="perform" *ngIf="data.type === 'transition'">
-                <th mat-header-cell id="perform" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="perform" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.perform' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.perform)"
                                   [indeterminate]="getIndeterminate(element.logic.perform)"
@@ -184,10 +210,10 @@
 
             <!-- Delegate Column -->
             <ng-container matColumnDef="delegate" *ngIf="data.type === 'transition'">
-                <th mat-header-cell id="delegate" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="delegate" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.delegate' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.delegate)"
                                   [indeterminate]="getIndeterminate(element.logic.delegate)"
@@ -201,10 +227,10 @@
 
             <!-- Cancel Column -->
             <ng-container matColumnDef="cancel" *ngIf="data.type === 'transition'">
-                <th mat-header-cell id="cancel" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="cancel" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.cancel' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.cancel)"
                                   [indeterminate]="getIndeterminate(element.logic.cancel)"
@@ -218,10 +244,10 @@
 
             <!-- Assign Column -->
             <ng-container matColumnDef="assign" *ngIf="data.type === 'transition'">
-                <th mat-header-cell id="assign" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="assign" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.assign' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.assign)"
                                   [indeterminate]="getIndeterminate(element.logic.assign)"
@@ -235,10 +261,10 @@
 
             <!-- View Column -->
             <ng-container matColumnDef="view" *ngIf="data.type === 'transition'">
-                <th mat-header-cell id="view" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="view" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.view' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.view)"
                                   [indeterminate]="getIndeterminate(element.logic.view)"
@@ -252,10 +278,10 @@
 
             <!-- Create Column -->
             <ng-container matColumnDef="create" *ngIf="data.type === 'process'">
-                <th mat-header-cell id="create" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="create" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.create' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.create)"
                                   [indeterminate]="getIndeterminate(element.logic.create)"
@@ -269,10 +295,10 @@
 
             <!-- Delete Column -->
             <ng-container matColumnDef="delete" *ngIf="data.type === 'process'">
-                <th mat-header-cell id="delete" *matHeaderCellDef mat-sort-header fxFlex class="padding-table-header">
+                <th mat-header-cell id="delete" *matHeaderCellDef mat-sort-header fxFlex="112px" class="padding-table-header">
                     {{ 'builder.dialogs.manage-roles.delete' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.delete)"
                                   [indeterminate]="getIndeterminate(element.logic.delete)"
@@ -286,10 +312,10 @@
 
             <!-- Process View Column -->
             <ng-container matColumnDef="view" *ngIf="data.type === 'process'">
-                <th mat-header-cell id="view" *matHeaderCellDef mat-sort-header fxFlex
+                <th mat-header-cell id="view" *matHeaderCellDef mat-sort-header fxFlex="112px"
                     class="padding-table-header"> {{ 'builder.dialogs.manage-roles.view' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let element" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                <td mat-cell *matCellDef="let element" fxFlex="112px" fxLayout="row" fxLayoutAlign="start center">
                     <mat-checkbox fxLayoutAlign="start center" class="height-row"
                                   [checked]="getChecked(element.logic.view)"
                                   [indeterminate]="getIndeterminate(element.logic.view)"

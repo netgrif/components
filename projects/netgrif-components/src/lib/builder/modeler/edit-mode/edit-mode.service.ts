@@ -48,6 +48,8 @@ import {ProcessActionsTool} from "../actions-mode/tools/process-actions-tool";
 import {BuilderIntegrationService} from "../../services/builder-integration.service";
 import {LocalStorageService} from '../../services/local-storage.service';
 import {TranslateService} from "@ngx-translate/core";
+import {RoleMasterDetailService} from '../role-mode/role-master-detail.service';
+import {DataMasterDetailService} from '../data-mode/data-master-detail.service';
 
 @Injectable()
 export class EditModeService extends CanvasModeService<CanvasTool> implements OnDestroy {
@@ -106,7 +108,8 @@ export class EditModeService extends CanvasModeService<CanvasTool> implements On
         );
         const context = new CanvasToolContext(modelService, dialog, this, router, transitionService, _actionMode,
             _actionsMasterDetail, _builderModeService, _processActionsTool, _builderIntegrationService, this._ngZone,
-            _localStorageService, _translateService);
+            _localStorageService, _translateService, this._parentInjector.get(RoleMasterDetailService, null),
+            this._parentInjector.get(DataMasterDetailService, null));
         this.initializeTools(context);
         this._modelSubscription = this.modelService.model$().subscribe(_ => this.renderModel());
         this._placeSubscription = this.modelService.placeChange.subscribe(value => this.updatePlace(value));

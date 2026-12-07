@@ -11,6 +11,8 @@ import {ProcessActionsTool} from "../../../actions-mode/tools/process-actions-to
 import {BuilderIntegrationService} from "../../../../services/builder-integration.service";
 import {LocalStorageService} from '../../../../services/local-storage.service';
 import {TranslateService} from "@ngx-translate/core";
+import {RoleMasterDetailService} from '../../../role-mode/role-master-detail.service';
+import {DataMasterDetailService} from '../../../data-mode/data-master-detail.service';
 
 export class CanvasToolContext {
     constructor(
@@ -27,5 +29,7 @@ export class CanvasToolContext {
         public readonly ngZone: NgZone,
         public readonly localStorageService: LocalStorageService,
         public readonly translateService: TranslateService,
+        public readonly roleMasterDetail?: RoleMasterDetailService,
+        public readonly dataMasterDetail?: DataMasterDetailService,
     ) {}
 }

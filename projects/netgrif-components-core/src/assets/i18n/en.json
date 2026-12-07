@@ -591,7 +591,9 @@
                 "delete": "Delete",
                 "view": "View",
                 "userListPermissions": "User List Permissions",
-                "changed": "Role assignments has been changed."
+                "changed": "Role assignments has been changed.",
+                "newRole": "New role",
+                "newUserList": "New user list"
             },
             "marking-change": {
                 "title": "Change marking of place",

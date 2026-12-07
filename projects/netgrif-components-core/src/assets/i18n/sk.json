@@ -590,7 +590,9 @@
                 "delete": "Vymazať",
                 "view": "Zobraziť",
                 "userListPermissions": "Oprávnenia zoznamu používateľov",
-                "changed": "Priradenia rolí boli zmenené."
+                "changed": "Priradenia rolí boli zmenené.",
+                "newRole": "Nová rola",
+                "newUserList": "Nový zoznam používateľov"
             },
             "marking-change": {
                 "title": "Zmeniť značkovanie miesta",
