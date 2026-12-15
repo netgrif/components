@@ -12,8 +12,8 @@ import {LoggerService} from '../../logger/services/logger.service';
 import {HttpErrorResponse} from '@angular/common/http';
 import {SessionService} from '../../authentication/session/services/session.service';
 import {UserResource} from '../../resources/interface/user-resource';
-import {AnonymousService} from '../../authentication/anonymous/anonymous.service';
 
+export var SCOPE_SUFFIX = "*";
 
 @Injectable({
     providedIn: 'root'
@@ -22,11 +22,8 @@ export class UserService implements OnDestroy {
 
     protected _user: User;
     protected _userChange$: ReplaySubject<User>;
-    protected _anonymousUserChange$: ReplaySubject<User>;
     protected _loginCalled: boolean;
     protected _subAuth: Subscription;
-    protected _subAnonym: Subscription;
-    private _publicLoadCalled: boolean;
 
     public readonly GLOBAL_ROLE_PREFIX = 'global_';
 
@@ -35,12 +32,10 @@ export class UserService implements OnDestroy {
                 protected _userTransform: UserTransformer,
                 protected _log: LoggerService,
                 protected _session: SessionService,
-                protected _anonymousService: AnonymousService,
                 protected _config: ConfigurationService) {
         this._user = this.emptyUser();
         this._loginCalled = false;
         this._userChange$ = new ReplaySubject<User>(1);
-        this._anonymousUserChange$ = new ReplaySubject<User>(1);
         this._config.loaded$
             .pipe(
                 filter(loaded => loaded),
@@ -55,14 +50,6 @@ export class UserService implements OnDestroy {
                         this.publishUserChange();
                     }
                 });
-            });
-            this._subAnonym = this._anonymousService.tokenSet.subscribe(token => {
-                if (token) {
-                    this.loadPublicUser();
-                } else {
-                    this.clearUser();
-                    this.publishAnonymousUserChange();
-                }
             });
         });
     }
@@ -79,15 +66,10 @@ export class UserService implements OnDestroy {
         return this.anonymousUser;
     }
 
-    get anonymousUser$(): Observable<User> {
-        return this._anonymousUserChange$.asObservable();
-    }
 
     ngOnDestroy(): void {
         this._userChange$.complete();
-        this._anonymousUserChange$.complete();
         this._subAuth.unsubscribe();
-        this._subAnonym.unsubscribe();
     }
 
     /**
@@ -102,9 +84,19 @@ export class UserService implements OnDestroy {
             return false;
         }
         if (authority instanceof Array) {
-            return authority.some(a => user.authorities.some(u => u === a));
+            return authority.some(a => user.authorities.some(u => u === a || this.hasAuthorityFromScope(a, u)));
         } else {
-            return user.authorities.some(a => a === authority);
+            return user.authorities.some(a => a === authority || this.hasAuthorityFromScope(authority, a));
+        }
+    }
+
+    public hasAuthorityFromScope(authorityScope: string, authorityToCheck: string): boolean {
+        if (authorityScope.includes(SCOPE_SUFFIX) && authorityScope.indexOf(SCOPE_SUFFIX) != authorityScope.length - 1) {
+            this._log.error('The authority name or scope is not valid.')
+        return false;
+        }
+        else {
+            return authorityToCheck.startsWith(authorityScope.replace(SCOPE_SUFFIX, ''));
         }
     }
 
@@ -172,6 +164,17 @@ export class UserService implements OnDestroy {
         );
     }
 
+    public loginWithApiToken(token: string, realmId?: string): Observable<User> {
+        this._loginCalled = true;
+        return this._authService.loginWithApiToken(token, realmId).pipe(
+            tap((authUser: User) => {
+                this._user = authUser;
+                this._loginCalled = false;
+                this.publishUserChange();
+            })
+        );
+    }
+
     public logout(): Observable<object> {
         return this._authService.logout().pipe(
             tap(() => {
@@ -186,7 +189,7 @@ export class UserService implements OnDestroy {
     }
 
     protected emptyUser() {
-        return new User('', '', '', '', '', '', [], [], [], []);
+        return new User('', '', '', '', '', '', ['ANONYMOUS'], [], [], []);
     }
 
     protected loadUser(): void {
@@ -206,19 +209,6 @@ export class UserService implements OnDestroy {
         });
     }
 
-    public loadPublicUser(): void {
-        this._userResource.getPublicLoggedUser().pipe(take(1)).subscribe((user: UserResource) => {
-            if (user) {
-                const backendUser = {...user, id: user.id.toString()};
-                this._user = this._userTransform.transform(backendUser);
-                this.publishAnonymousUserChange();
-            }
-        }, error => {
-            this._log.error('Loading logged user has failed! Initialisation has not be completed successfully!', error);
-            this._publicLoadCalled = false;
-        });
-    }
-
     public clearUser() {
         this._user = this.emptyUser();
     }
@@ -233,9 +223,5 @@ export class UserService implements OnDestroy {
 
     protected publishUserChange(): void {
         this._userChange$.next(this.user);
-    }
-
-    protected publishAnonymousUserChange(): void {
-        this._anonymousUserChange$.next(this.user);
     }
 }
