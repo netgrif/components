@@ -103,7 +103,7 @@ export class DelegateTaskService extends TaskHandlingService {
                     return result;
                 },
                 nextEvent => {
-                    this.performDelegateRequest(afterAction, delegatedTaskId, event.data.id, nextEvent);
+                    this.performDelegateRequest(afterAction, delegatedTaskId, event.data.id, nextEvent, event.data.realmId);
                 }
             ));
         });
@@ -115,10 +115,12 @@ export class DelegateTaskService extends TaskHandlingService {
      * @param delegatedTaskId id of the task that is being delegated
      * @param delegatedUserId id of the user whom the task is being delegated
      * @param nextEvent indicates to the event queue that the next event can be processed
+     * @param delegatedUserRealmId id of the realm of the user whom the task is being delegated
      */
-    protected performDelegateRequest(afterAction: AfterAction, delegatedTaskId: string, delegatedUserId: any, nextEvent: AfterAction) {
+    protected performDelegateRequest(afterAction: AfterAction, delegatedTaskId: string, delegatedUserId: any, nextEvent: AfterAction,
+                                     delegatedUserRealmId?: string) {
         this._taskState.startLoading(delegatedTaskId);
-        this._taskResourceService.delegateTask(this._safeTask.stringId, delegatedUserId).pipe(take(1)).subscribe(
+        this._taskResourceService.delegateTask(this._safeTask.stringId, delegatedUserId, undefined, delegatedUserRealmId).pipe(take(1)).subscribe(
             (outcomeResource: EventOutcomeMessageResource) => {
                 this._taskState.stopLoading(delegatedTaskId);
                 if (!this.isTaskRelevant(delegatedTaskId)) {

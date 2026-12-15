@@ -99,6 +99,21 @@ describe('TaskResourceService', () => {
         }
     );
 
+    it('should delegateTask with realmId', (done) => {
+            inject([HttpTestingController],
+                (httpMock: HttpTestingController) => {
+                    service.delegateTask('id', {userId: 5}, undefined, 'realm').subscribe(res => {
+                        expect(res.success).toEqual('Success');
+                        done();
+                    });
+
+                    const reqLog = httpMock.expectOne('http://localhost:8080/api/task/delegate/id?realmId=realm');
+                    expect(reqLog.request.method).toEqual('POST');
+                    reqLog.flush({success: 'Success'});
+                })();
+        }
+    );
+
     it('should finishTask', (done) => {
             inject([HttpTestingController],
                 (httpMock: HttpTestingController) => {

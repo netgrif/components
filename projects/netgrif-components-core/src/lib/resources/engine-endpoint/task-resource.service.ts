@@ -81,10 +81,17 @@ export class TaskResourceService extends AbstractResourceService implements Coun
     /**
      * Delegate task
      * POST
+     * @param taskId id of the delegated task
+     * @param body id of the user, who is going to be the new assignee
+     * @param params additional request parameters
+     * @param realmId id of the realm of the new assignee. If not provided, the default realm is used by the backend.
      */
     // {{baseUrl}}/api/task/delegate/:id
-    public delegateTask(taskId: string, body: object, params?: HttpParams): Observable<EventOutcomeMessageResource> {
+    public delegateTask(taskId: string, body: object, params?: HttpParams, realmId?: string): Observable<EventOutcomeMessageResource> {
         params ??= this.getFieldsParams('task.delegate', undefined);
+        if (realmId) {
+            params = ResourceProvider.combineParams({realmId}, params ?? {});
+        }
         return this._resourceProvider.post$('task/delegate/' + taskId, this.SERVER_URL, body, params, {'Content-Type': 'text/plain'})
             .pipe(map(r => this.changeType(r, undefined)));
     }
