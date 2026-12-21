@@ -256,4 +256,9 @@ class TestTaskResourceService {
             ...this.response,
         });
     }
+
+    // a refused assign loads the task again
+    public getTasks(): Observable<{content: Array<Task>}> {
+        return of({content: []});
+    }
 }
