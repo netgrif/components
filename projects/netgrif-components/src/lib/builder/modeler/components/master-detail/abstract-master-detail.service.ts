@@ -47,6 +47,7 @@ export abstract class AbstractMasterDetailService<T> implements OnDestroy {
     }
 
     public compare(a: string, b: string, isAsc: boolean): number {
-        return (a < b ? -1 : 1) * (isAsc ? 1 : -1);
+        // as people read it: case insensitive, numbers by value (data2 before data10)
+        return (a ?? '').localeCompare(b ?? '', undefined, {numeric: true, sensitivity: 'base'}) * (isAsc ? 1 : -1);
     }
 }

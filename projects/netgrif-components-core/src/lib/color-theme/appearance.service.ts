@@ -292,6 +292,7 @@ export class AppearanceService {
     protected applyCorners(corners: CornerStyle): void {
         const style = this._document.documentElement.style;
         const names = ['extra-small', 'small', 'medium', 'large', 'extra-large'];
+        style.removeProperty('--mat-sys-corner-full');
         if (corners === 'default') {
             names.forEach(name => style.removeProperty(`--mat-sys-corner-${name}`));
             ['extra-small-top', 'large-top', 'large-start', 'large-end', 'extra-large-top']
@@ -305,6 +306,10 @@ export class AppearanceService {
         style.setProperty('--mat-sys-corner-large-start', `${l}px 0 0 ${l}px`);
         style.setProperty('--mat-sys-corner-large-end', `0 ${l}px ${l}px 0`);
         style.setProperty('--mat-sys-corner-extra-large-top', `${xl}px ${xl}px 0 0`);
+        if (corners === 'sharp') {
+            // pills (nav highlights, buttons, chips, search) follow the sharp scale too
+            style.setProperty('--mat-sys-corner-full', `${xl}px`);
+        }
     }
 
     protected applyTypography(font: FontStyle, textScale: number): void {

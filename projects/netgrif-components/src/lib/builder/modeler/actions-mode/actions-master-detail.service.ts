@@ -61,9 +61,9 @@ export class ActionsMasterDetailService extends AbstractMasterDetailService<Tran
             switch (event.active) {
                 case 'name':
                     if (a instanceof Transition) {
-                        return this.compare(a.label?.value, b.label?.value, isAsc);
+                        return this.compare(a.label?.value || a.id, b.label?.value || b.id, isAsc);
                     } else if (a instanceof DataVariable || a instanceof Role) {
-                        return this.compare(a.title?.value, b.title?.value, isAsc);
+                        return this.compare(a.title?.value || a.id, b.title?.value || b.id, isAsc);
                     }
                     break;
                 default:

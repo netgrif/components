@@ -35,8 +35,18 @@
     width: 100%;
     min-width: 0;
     height: 100%;
+    box-sizing: border-box;
+    // the grid takes only the space below the info label, otherwise its bottom rows are cut off
+    display: flex;
+    flex-direction: column;
     background: var(--mat-sys-surface-container-highest);
     padding: 12px;
+}
+
+nc-builder-gridster-component {
+    display: block;
+    flex: 1 1 0;
+    min-height: 0;
 }
 
 .handle {

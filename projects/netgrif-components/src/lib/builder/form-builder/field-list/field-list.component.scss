@@ -1,11 +1,11 @@
 @use '@angular/material' as mat;
 
 .field-list-heading {
-    padding: 16px 16px 0;
+    // full width with a bottom gap so the scrolled list does not show around the sticky heading
+    padding: 16px 16px 8px;
     margin: 0;
     position: sticky;
     top: 0;
-    width: 80%;
     background: var(--mat-sys-surface);
     display: flex;
     z-index: 1;

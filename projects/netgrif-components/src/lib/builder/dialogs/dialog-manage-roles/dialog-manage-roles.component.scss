@@ -12,6 +12,18 @@
 table {
     width: 100%;
     background: transparent;
+    // fixed columns: the width does not change with the values (empty / True / False)
+    table-layout: fixed;
+}
+
+th.mat-mdc-header-cell:not(.mat-column-id) {
+    width: 112px;
+}
+
+.mat-column-id {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 mat-paginator {

@@ -46,7 +46,8 @@ export class GridsterService implements OnDestroy {
             compactType: CompactType.None,
             margin: 0,
             useTransformPositioning: true,
-            mobileBreakpoint: 640,
+            // no mobile layout: below 640px it stacked the fields and a new field ended up out of sight
+            mobileBreakpoint: 0,
             minCols: ModelerConfig.LAYOUT_DEFAULT_COLS,
             maxCols: ModelerConfig.LAYOUT_DEFAULT_COLS,
             minRows: 1,

@@ -47,7 +47,7 @@ export class RoleMasterDetailService extends AbstractMasterDetailService<Role> {
             const isAsc = event.direction === 'asc';
             switch (event.active) {
                 case 'name':
-                    return this.compare(a.title.value, b.title.value, isAsc);
+                    return this.compare(a.title?.value || a.id, b.title?.value || b.id, isAsc);
                 default:
                     return this.compare(a.id, b.id, isAsc);
             }
